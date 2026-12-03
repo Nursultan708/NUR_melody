@@ -108,7 +108,7 @@ main{padding:0 6px}
 #kb{border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(var(--pinkrgb),.18),inset 0 2px 0 rgba(255,255,255,.08);background:linear-gradient(var(--kbbg1),var(--kbbg2))}
 .tip{text-align:center;font-size:11px}
 
-body>:not(#bg):not(#gate):not(script):not(audio):not(.sheet){position:relative;z-index:1}
+body>:not(#bg):not(#gate):not(script):not(audio):not(.sheet):not(#supportToast){position:relative;z-index:1}
 html,body{background:var(--bgbot)}
 .songs{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:112px}
 .songs button{width:auto}
@@ -134,7 +134,7 @@ html,body{background:var(--bgbot)}
 }
 
 .ctl:not(.stop),.mark,.songs button.on,.w.down{color:var(--onacc)}
-body>:not(#bg):not(#gate):not(script):not(audio):not(.sheet){position:relative;z-index:1}
+body>:not(#bg):not(#gate):not(script):not(audio):not(.sheet):not(#supportToast){position:relative;z-index:1}
 .hr{display:flex;align-items:center;gap:8px}
 #gear{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;flex:none}
 .sheet{position:fixed;inset:0;z-index:50;display:none}
@@ -294,6 +294,54 @@ body>#sheet.sheet{position:fixed;z-index:50}
 .b .note-name{color:#fff;text-shadow:0 1px 3px #000;font-size:11px}
 @container (max-width:1100px){.b .note-name{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(8px,1.6cqw,12px)}}
 @container (max-width:720px){.w .note-name{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(10px,2.7cqw,14px)}}
+@media (orientation:portrait) and (max-width:760px){
+  main{flex:0 1 28vh;flex-basis:min(28dvh,230px);min-height:0;align-items:stretch}
+  #kb{height:auto}
+}
+.support{width:min(100%,440px);box-sizing:border-box;align-self:center;margin-top:4px;padding:18px;border-radius:22px;background:radial-gradient(ellipse at top right,rgba(var(--pinkrgb),.24),transparent 70%),linear-gradient(130deg,var(--btn),var(--bgtop));border:1px solid rgba(var(--pinkrgb),.42);color:var(--ink)}
+.support h2{display:flex;gap:9px;align-items:center;margin:0 0 14px;font-size:18px}
+.support h2 span{font-size:24px;color:var(--pink)}
+.support button{width:100%;cursor:pointer;min-height:44px;border-radius:12px;transition:transform .12s}
+.support button:active{transform:scale(.985)}
+#copySupport{font:700 14px system-ui;color:var(--bgbot);background:var(--pink);border:0}
+#supportNumber{display:grid;gap:5px;text-align:left;margin-top:10px;padding:12px 14px;background:rgba(0,0,0,.20);border:1px solid rgba(var(--pinkrgb),.38);color:var(--ink)}
+#supportNumber span,#copyNotice{color:var(--now);font:13px system-ui}
+#supportNumber strong{font:600 clamp(15px,4.1vw,22px) ui-monospace,monospace;letter-spacing:.035em}
+#copyNotice:not(:empty){margin-top:10px}
+#supportToast{
+  position:fixed;z-index:45;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);
+  transform:translateX(-50%);isolation:isolate;overflow:hidden;
+  padding:11px 18px;border:1px solid rgba(var(--pinkrgb),.6);border-radius:24px;
+  color:var(--ink);background:linear-gradient(135deg,var(--btn),var(--bgtop));
+  box-shadow:inset 0 1px rgba(255,255,255,.17),0 4px 18px rgba(0,0,0,.32);
+  font:600 14px system-ui;white-space:nowrap;cursor:pointer;
+}
+#supportToast span{color:var(--now);font-size:18px;vertical-align:middle}
+#supportToast::before,#supportToast::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:-65% -32%;
+}
+#supportToast::before{
+  background:radial-gradient(ellipse at 25% 60%,rgba(var(--o1),.45),transparent 48%),
+             radial-gradient(ellipse at 73% 30%,rgba(var(--o2),.65),transparent 55%);
+}
+#supportToast::after{
+  background:radial-gradient(ellipse at 50% 76%,rgba(var(--beam),.22),transparent 39%);
+}
+#supportToast:not([hidden]){animation:supportNotice 5s ease-in-out both}
+#supportToast:not([hidden])::before{animation:supportFlow 3.8s ease-in-out infinite alternate}
+#supportToast:not([hidden])::after{animation:supportFlow 3s ease-in-out infinite alternate-reverse}
+@keyframes supportNotice{
+  0%{opacity:0;transform:translate(-50%,-8px)}
+  14%,82%{opacity:1;transform:translate(-50%,0)}
+  100%{opacity:0;transform:translate(-50%,-4px)}
+}
+@keyframes supportFlow{
+  from{transform:translate(-8%,6%) rotate(-7deg) scale(1.03)}
+  to{transform:translate(9%,-6%) rotate(8deg) scale(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  #supportToast:not([hidden]),#supportToast:not([hidden])::before,#supportToast:not([hidden])::after{animation:none}
+}
 </style>
 </head>
 <body>
@@ -345,7 +393,14 @@ body>#sheet.sheet{position:fixed;z-index:50}
 <main><div id="kb"><div id="keys"></div></div></main>
 
 
-<div id="sheet" class="sheet"><div class="shbg" id="shbg"></div><div class="sh" role="dialog" aria-label="Настройки"><div class="shh"><b>Настройки</b><button id="shx" aria-label="Закрыть">✕</button></div><div class="lbl">Оформление</div><div class="themes" id="themes"></div></div></div>
+<button id="supportToast" type="button" hidden><span aria-hidden="true">♡</span> Поддержи автора</button>
+<div id="sheet" class="sheet"><div class="shbg" id="shbg"></div><div class="sh" role="dialog" aria-label="Настройки"><div class="shh"><b>Настройки</b><button id="shx" aria-label="Закрыть">✕</button></div><div class="lbl">Оформление</div><div class="themes" id="themes"></div>
+<section class="support" aria-labelledby="supportHeading">
+  <h2 id="supportHeading"><span aria-hidden="true">♡</span> Поддержи автора</h2>
+  <button type="button" id="copySupport">Скопировать номер карты</button>
+  <button type="button" id="supportNumber" aria-label="Скопировать номер карты"><span>Номер карты</span><strong></strong></button>
+  <div id="copyNotice" role="status" aria-live="polite"></div>
+</section></div></div>
 
 <dialog style="position:fixed;inset:0;margin:auto" id="exportDialog" aria-labelledby="exportHeading">
   <form method="dialog"><button aria-label="Закрыть" class="closeExport">×</button></form>
@@ -547,10 +602,44 @@ let savedT='pink';try{savedT=localStorage.getItem('nur-theme')||'pink'}catch(_){
 if(!THEMES.some(t=>t[0]===savedT))savedT='pink';
 setTheme(savedT,false);
 const sheet=document.getElementById('sheet');
-document.getElementById('gear').onclick=()=>sheet.classList.add('open');
+const supportCardDigits='4916990316366357';
+const supportNumber=document.getElementById('supportNumber');
+const copyNotice=document.getElementById('copyNotice');
+supportNumber.querySelector('strong').textContent=supportCardDigits.replace(/(.{4})(?=.)/g,'$1 ');
+async function copySupportNumber(event){
+  const trigger=event.currentTarget;
+  try{
+    await navigator.clipboard.writeText(supportCardDigits);
+  }catch{
+    const field=document.createElement('textarea');
+    field.value=supportCardDigits;field.readOnly=true;
+    field.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+    document.body.appendChild(field);
+    let copied=false;
+    try{
+      field.focus();field.select();field.setSelectionRange(0,field.value.length);
+      copied=document.execCommand('copy');
+    }catch{}finally{field.remove();trigger.focus({preventScroll:true})}
+    if(!copied){window.prompt('Скопируйте номер карты',supportCardDigits);return}
+  }
+  copyNotice.textContent='Номер карты скопирован';
+}
+document.getElementById('copySupport').onclick=copySupportNumber;
+supportNumber.onclick=copySupportNumber;
+document.getElementById('gear').onclick=()=>{copyNotice.textContent='';sheet.classList.add('open')};
 document.getElementById('shx').onclick=document.getElementById('shbg').onclick=()=>sheet.classList.remove('open');
 addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('open')});
 
+const supportToast=document.getElementById('supportToast');
+function showSupportToast(){
+  supportToast.hidden=false;
+  setTimeout(()=>{supportToast.hidden=true},5000);
+}
+supportToast.onclick=()=>{
+  supportToast.hidden=true;
+  document.getElementById('gear').click();
+  document.getElementById('copySupport').focus();
+};
 const interfaceElements=document.querySelectorAll('header,#now,.panel,main,.tip');
 interfaceElements.forEach(element=>element.inert=true);
 const beamColor=getComputedStyle(document.documentElement).getPropertyValue('--beam').trim();
@@ -625,7 +714,7 @@ document.getElementById('go').onclick=()=>{
       while(n<intro.length&&now>=t0+n*step){press(intro[n],260);n++}
       if(!ch&&now>=tc){ch=true;[72,76,79].forEach(m=>press(m,900))}
       if(!gate.classList.contains('off'))requestAnimationFrame(vis)})();
-    setTimeout(()=>{gate.classList.add('off');setTimeout(()=>{gate.hidden=true;live=false;if(!RM)requestAnimationFrame(bframe);removeEventListener('resize',fit);interfaceElements.forEach(element=>element.inert=false);document.getElementById('play').focus({preventScroll:true})},1050)},5700)};
+    setTimeout(()=>{gate.classList.add('off');setTimeout(()=>{gate.hidden=true;live=false;if(!RM)requestAnimationFrame(bframe);removeEventListener('resize',fit);interfaceElements.forEach(element=>element.inert=false);document.getElementById('play').focus({preventScroll:true});showSupportToast()},1050)},5700)};
   Promise.race([c.state==='running'?Promise.resolve():c.resume(),new Promise(r=>setTimeout(r,700))]).then(go,go)};
 
 // Нота для заставки: планируется по часам аудио, поэтому не «плывёт»
@@ -656,7 +745,7 @@ function build(){
     b.setAttribute('aria-label',name.replace('♯',' диез')+', '+n+(Math.floor(m/12)-1));
     const label=document.createElement('span');
     label.className='note-name';
-    label.textContent=name;
+    label.textContent=name.replace('♯','');
     b.appendChild(label);
     if(!black){b.style.left=keyPercent(wi);b.style.width=keyPercent(1);wi++;
       }
